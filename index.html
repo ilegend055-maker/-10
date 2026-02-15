@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كويز صيدليات ال عبد الطيف الطرشوبي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+body{
+  margin:0;
+  font-family:'Cairo',sans-serif;
+  background:#fff;
+  background-image: radial-gradient(#eee 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+}
+
+.top-brand{
+  position:fixed;
+  top:15px;
+  right:20px;
+  font-size:14px;
+  color:#8b0000;
+  font-weight:bold;
+  z-index:1000;
+}
+
+.quiz-container{
+  width:95%;
+  max-width:1200px;
+  min-height:90vh;
+  background:linear-gradient(145deg,#ffffff,#f2f2f2);
+  border-radius:25px;
+  box-shadow:0 15px 40px rgba(0,0,0,0.1);
+  padding:25px;
+  margin:40px auto;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-bottom:30px;
+}
+
+.header-icon{
+  font-size:55px;
+  background:linear-gradient(145deg,#8b0000,#5a0000);
+  color:white;
+  padding:15px 25px;
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+.header h1{
+  color:#8b0000;
+  font-size:28px;
+  margin:0;
+}
+
+.question{
+  font-size:22px;
+  text-align:center;
+  margin-top:20px;
+  color:#8b0000;
+  font-weight:bold;
+  max-width:1000px;
+}
+
+.answers{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-top:20px;
+  width:100%;
+}
+
+.answer-box{
+  background:linear-gradient(145deg,#8b0000,#5a0000);
+  color:#fff;
+  padding:18px;
+  border-radius:20px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-size:16px;
+  transition:0.3s;
+  min-height:100px;
+  line-height:1.4;
+}
+
+.answer-box:hover{
+  transform:scale(1.03);
+  background:linear-gradient(145deg,#a30000,#6e0000);
+}
+
+.correct{
+  background:#1e7e34 !important;
+}
+
+.wrong{
+  background:#b00020 !important;
+}
+
+.explanation{
+  text-align:center;
+  font-size:16px;
+  margin-top:15px;
+  color:#333;
+  min-height:35px;
+}
+
+.next-btn{
+  background:#8b0000;
+  color:#fff;
+  border:none;
+  padding:12px 25px;
+  border-radius:15px;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:10px;
+  display:none;
+}
+
+.next-btn:hover{
+  background:#a30000;
+}
+
+.input-group{
+  margin:10px 0;
+  width:100%;
+  max-width:400px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:2px solid #b71c1c;
+  font-size:16px;
+}
+
+.start-btn{
+  margin-top:20px;
+  padding:15px 30px;
+  background:#8b0000;
+  color:white;
+  font-size:18px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.start-btn:hover{
+  background:#a30000;
+}
+
+.whatsapp-footer{
+  position:absolute;
+  bottom:15px;
+  font-size:14px;
+  color:#8b0000;
+  font-weight:bold;
+  width:100%;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+
+<div class="top-brand">ال عبد الطيف الطرشوبي</div>
+
+<!-- صفحة المقدمة -->
+<div class="quiz-container" id="start-screen">
+  <div class="header">
+    <div class="header-icon">⚕️</div>
+    <h1>صيدليات ال عبد الطيف الطرشوبي</h1>
+  </div>
+
+  <h2>أدخل بياناتك للبدء بالكويز</h2>
+  <div class="input-group"><input type="text" id="name" placeholder="الاسم الأول"></div>
+  <div class="input-group"><input type="text" id="phone" placeholder="رقم التليفون"></div>
+  <button class="start-btn" onclick="startQuiz()">ابدأ الكويز</button>
+  <div class="whatsapp-footer">WhatsApp Team</div>
+</div>
+
+<!-- صفحة الكويز -->
+<div class="quiz-container" id="quiz-container" style="display:none;">
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="explanation" id="explanation"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">السؤال التالي</button>
+  <div class="whatsapp-footer">WhatsApp Team</div>
+</div>
+
+<script>
+// **هنا حط رابط Web App الخاص بك**
+const WEB_APP_URL="https://script.google.com/macros/s/AKfycbx-BcX277r6S71iPDQgSffHIPKmnnWIiKaqSY3vTMveQefkhoto6OciIw_z1EHrk54a5g/exec"; // <-- ضع الرابط هنا بعد نشره في Google Apps Script
+
+let current=0;
+let score=0;
+let name="",phone="";
+
+const questions=[
+  // ... ضع جميع أسئلة الكويز هنا كما في كودك السابق ...
+];
+
+function startQuiz(){
+  name=document.getElementById("name").value.trim();
+  phone=document.getElementById("phone").value.trim();
+  if(!name||!phone){alert("أدخل الاسم ورقم التليفون"); return;}
+  document.getElementById("start-screen").style.display="none";
+  document.getElementById("quiz-container").style.display="flex";
+  loadQuestion();
+}
+
+function loadQuestion(){
+  const q=questions[current];
+  document.getElementById("question").innerText=q.q;
+  const answersDiv=document.getElementById("answers");
+  answersDiv.innerHTML="";
+  document.getElementById("explanation").innerText="";
+  document.getElementById("nextBtn").style.display="none";
+
+  q.a.forEach((ans,i)=>{
+    const div=document.createElement("div");
+    div.className="answer-box";
+    div.innerText=ans;
+    div.onclick=()=>selectAnswer(i,div);
+    answersDiv.appendChild(div);
+  });
+}
+
+function selectAnswer(i,element){
+  const all=document.querySelectorAll(".answer-box");
+  all.forEach(el=>el.onclick=null);
+
+  if(i===questions[current].correct){
+    element.classList.add("correct");
+    score++;
+    confetti();
+  }else{
+    element.classList.add("wrong");
+    all[questions[current].correct].classList.add("correct");
+  }
+
+  document.getElementById("explanation").innerText=questions[current].ex;
+  document.getElementById("nextBtn").style.display="block";
+}
+
+function nextQuestion(){
+  current++;
+  if(current<questions.length){
+    loadQuestion();
+  }else{
+    sendToGoogleSheet();
+    alert("انتهى الكويز ✅ نتيجتك: "+score+"/"+questions.length);
+    location.reload();
+  }
+}
+
+function sendToGoogleSheet(){
+  fetch(WEB_APP_URL,{
+    method:"POST",
+    body:JSON.stringify({name,phone,score,total:questions.length,date:new Date().toLocaleString()}),
+    headers:{"Content-Type":"application/json"}
+  });
+}
+</script>
+
+</body>
+</html>
